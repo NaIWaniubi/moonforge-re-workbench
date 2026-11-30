@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {
+      "id": "no-remote-thread",
+      "kind": "import",
+      "change": "added",
+      "key_prefix": "KERNEL32.dll!CreateRemoteThread",
+      "severity": "high"
+    },
+    {
+      "id": "no-remote-memory",
+      "kind": "import",
+      "change": "added",
+      "key_prefix": "KERNEL32.dll!VirtualAllocEx",
+      "severity": "high"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "NaIWaniubi/moonforge/src/impact"
+
+import {
+  "NaIWaniubi/moonforge/src/policy",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn analyze(Bytes, Bytes, @policy.Policy?) -> ImpactReport
+
+pub fn capabilities_of(Array[String]) -> Array[CapabilityFact]
+
+pub fn capability_id(String) -> String?
+
+pub fn function_deltas(PeFunctionReport, PeFunctionReport) -> (Array[FunctionDelta], Array[FunctionDelta], Array[FunctionDelta])
+
+pub fn functions_of(Bytes) -> PeFunctionReport
+
+pub fn set_delta(Array[String], Array[String]) -> (Array[String], Array[String])
+
+// Errors
+
+// Types and methods
+pub(all) struct CapabilityFact {
+  id : String
+  label : String
+  severity : String
+  weight : Int32
+  description : String
+} derive(Eq, @debug.Debug)
+pub fn CapabilityFact::to_json(Self) -> Json
+
+pub(all) struct FunctionDelta {
+  change : String
+  key : String
+  old_function : FunctionFact?
+  new_function : FunctionFact?
+  added_imports : Array[String]
+  removed_imports : Array[String]
+} derive(@debug.Debug)
+
+pub(all) struct FunctionFact {
+  start_rva : Int64
+  end_rva : Int64
+  section : String
+  file_offset : Int64
+  size : Int64
+  byte_hash : String
+  semantic_hash : String
+  instruction_count : Int32
+  imports : Array[String]
+  boundary_source : String
+} derive(Eq, @debug.Debug)
+pub fn FunctionFact::to_json(Self) -> Json
+
+pub(all) struct ImpactEdge {
+  from : String
+  to : String
+  kind : String
+  label : String
+} derive(@debug.Debug)
+
+pub(all) struct ImpactNode {
+  id : String
+  kind : String
+  label : String
+  severity : String
+  detail : String
+} derive(@debug.Debug)
+
+pub(all) struct ImpactPath {
+  id : String
+  severity : String
+  title : String
+  summary : String
+  nodes : Array[String]
+} derive(@debug.Debug)
+
+pub(all) struct ImpactReport {
+  old_hash : String
+  new_hash : String
+  old_coverage : Int32
+  new_coverage : Int32
+  added_functions : Array[FunctionDelta]
+  removed_functions : Array[FunctionDelta]
+  changed_functions : Array[FunctionDelta]
+  added_imports : Array[String]
+  removed_imports : Array[String]
+  added_capabilities : Array[CapabilityFact]
+  removed_capabilities : Array[CapabilityFact]
+  nodes : Array[ImpactNode]
+  edges : Array[ImpactEdge]
+  paths : Array[ImpactPath]
+  verdict : ImpactVerdict
+} derive(@debug.Debug)
+pub fn ImpactReport::to_json(Self) -> String
+
+pub(all) struct ImpactVerdict {
+  status : String
+  score : Int32
+  confidence : Int32
+  summary : String
+} derive(@debug.Debug)
+
+pub(all) struct PeFunctionReport {
+  functions : Array[FunctionFact]
+  pdata_functions : Int32
+  fallback_functions : Int32
+  refused_bytes : Int32
+  coverage : Int32
+} derive(@debug.Debug)
+pub fn PeFunctionReport::to_json(Self) -> String
+
+type RawFunction derive(@debug.Debug)
+
+type SectionView derive(@debug.Debug)
+
+// Type aliases
+
+// Traits

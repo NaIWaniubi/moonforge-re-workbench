@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>MoonForge · Release Evidence Command</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./styles.css" />
+
+<header>
+  <div class="brand">
+    <div class="logo">MF</div>
+    <div>
+      <h1>MoonForge <span>Release Evidence Command</span></h1>
+      <div class="sub">函数级语义差分 · 能力增量 · 变更影响图 · 可解释发布判决</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge live">WASM · OFFLINE</span>
+    <span class="badge">moonforge-impact-v1</span>
+    <span class="badge">Apache-2.0</span>
+  </div>
+</header>
+
+<main>
+  <div id="drop">
+    <strong>拖入两个 PE 构建版本</strong><br />
+    自动恢复函数边界、对齐语义变化、归因新增 API，并生成发布判决与证据路径
+  </div>
+  <input id="file" type="file" multiple hidden />
+  <div id="files"></div>
+
+  <div class="toolbar">
+    <input id="q" type="text" placeholder="可选：跨文件搜索字符串" />
+    <button id="go" class="primary">运行分析</button>
+    <button id="demo">加载攻防 Demo</button>
+    <button id="export">导出 JSON</button>
+    <button id="exportSvg">导出证据图</button>
+  </div>
+  <div class="toolbar">
+    <textarea id="policy" rows="3" spellcheck="false" placeholder="可选：粘贴 policy JSON。Demo 会默认阻止 CreateRemoteThread / VirtualAllocEx 新增导入。"></textarea>
+  </div>
+  <div id="msg"></div>
+
+  <div id="out"></div>
+</main>
+
+<script type="module" src="./app.js"></script>
+</html>

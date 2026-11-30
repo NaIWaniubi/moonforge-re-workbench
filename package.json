@@ -1,0 +1,12 @@
+{
+  "name": "moonforge-web",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node web/serve.mjs 8080",
+    "test:web": "node test/web_node_check.mjs",
+    "test:graph": "node test/graph_layout_check.mjs",
+    "bench:impact": "node bench/run_impact_bench.mjs 100"
+  }
+}

@@ -1,0 +1,47 @@
+MoonForge RE Workbench
+Copyright 2026 NaIWaniubi
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+This distribution includes MoonPlist 0.1.1.
+The upstream NOTICE file is reproduced verbatim below.
+
+---
+MoonPlist
+Copyright 2026 Han-Wentao
+
+Original MoonBit implementation; Apache License 2.0.
+No third-party implementation source or upstream fixtures are incorporated.
+
+Behavioral references (read, not translated/copied):
+- Apple Property List XML DTD and Core Foundation property-list concepts:
+  https://www.apple.com/DTDs/PropertyList-1.0.dtd
+- Core Foundation binary trailer validation (reference only; no source copied):
+  https://github.com/swiftlang/swift-corelibs-foundation/blob/main/Sources/CoreFoundation/CFBinaryPList.c
+- W3C XML 1.0 character reference grammar (reference only):
+  https://www.w3.org/TR/xml/
+- CPython plistlib (Python Software Foundation License 2.0), API/docs and
+  3.13 source used to understand binary scalar/trailer semantics:
+  https://docs.python.org/3/library/plistlib.html
+  https://github.com/python/cpython/blob/3.13/Lib/plistlib.py
+  Python's installed standard library is executed as an independent oracle;
+  fixtures are synthesized by this repository's own deterministic script.
+- RFC 6901 pointer escaping; patch operations are typed in-memory operations,
+  not an RFC 6902 JSON wire-format implementation.
+  https://www.rfc-editor.org/rfc/rfc6901
+
+Adjacent MoonBit code read solely to establish semantic non-duplication:
+- moonbitlang/typst.mbt syntect/settings.mbt (Apache-2.0)
+- mizchi/pkl-mbt eval_render_plist.mbt (not incorporated; license not verified)
+- moonbit-community/proton auto-launch and package XML emitters (not incorporated)
+No source from these projects is shipped or relicensed by this notice.

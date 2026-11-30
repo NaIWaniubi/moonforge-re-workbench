@@ -1,0 +1,12 @@
+// impact CLI: explain a release candidate against a trusted baseline.
+import {
+  "NaIWaniubi/moonforge/src/impact" @impact_lib,
+  "NaIWaniubi/moonforge/src/policy",
+  "moonbitlang/x/fs",
+  "moonbitlang/x/sys",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+warnings = "-6-9-79-25-27"
