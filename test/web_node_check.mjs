@@ -121,6 +121,7 @@ check("impact verdict blocks high-risk release", j6.verdict?.status === "block",
 check("impact score is explainable", j6.verdict?.score === 80, String(j6.verdict?.score));
 check("impact confidence uses pdata coverage", j6.verdict?.confidence === 95, String(j6.verdict?.confidence));
 check("impact finds added and changed functions", j6.functions?.added?.length === 1 && j6.functions?.changed?.length === 1, `${j6.functions?.added?.length}/${j6.functions?.changed?.length}`);
+check("impact serializes direct-call evidence", Array.isArray(j6.functions?.changed?.[0]?.added_direct_calls) && Array.isArray(j6.functions?.changed?.[0]?.removed_direct_calls) && Array.isArray(j6.functions?.changed?.[0]?.new?.direct_calls), JSON.stringify(j6.functions?.changed?.[0]?.direct_calls));
 check("impact attributes new APIs", ["VirtualAllocEx", "GetCurrentProcess", "CreateRemoteThread"].every((api) => j6.imports?.added?.includes(api)), (j6.imports?.added || []).join(","));
 check("impact derives process-injection capability", j6.capabilities?.added?.some((cap) => cap.id === "process-injection"), (j6.capabilities?.added || []).map((cap) => cap.id).join(","));
 check("impact graph carries evidence nodes and edges", j6.graph?.nodes?.length >= 10 && j6.graph?.edges?.length >= 10, `${j6.graph?.nodes?.length}/${j6.graph?.edges?.length}`);

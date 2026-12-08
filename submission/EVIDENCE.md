@@ -28,7 +28,7 @@ bash scripts/clean_clone_check.sh
 
 ## 关键数字
 
-- MoonBit 单测：57/57
+- MoonBit 单测：63/63
 - WASM 工作台 + 影响图断言：34/34
 - 图布局断言：7/7
 - Impact CLI 契约：8/8
@@ -43,7 +43,7 @@ bash scripts/clean_clone_check.sh
 - 影响图基准（干净树）：100 次浏览器内分析 p50 3.35 ms，p95 15.61 ms，默认门限 150 ms
 - SARIF：输出通过 SARIF 2.1.0 官方 schema 校验
 - 真实浏览器：ZCode 内置 Chrome 完成 Demo 加载、BLOCK 判决、10 节点证据图、路径下钻、API 节点下钻、JSON / SVG 导出；截图见 `submission/command-center.png` 与 `submission/impact-graph.png`
-- 无缓存干净树：重新 `moon update`、57/57 单测、6 个 CLI、WASM、34/34 协议、7/7 图布局、8/8 impact CLI、10,000 变异、两项基准与严格合规哈希全部通过
+- 无缓存干净树：重新 `moon update`、63/63 单测、6 个 CLI、WASM、34/34 协议、7/7 图布局、8/8 impact CLI、10,000 变异、两项基准与严格合规哈希全部通过
 - 申报书：最终提交 `PROPOSAL.md`（Markdown）；`submission/PROPOSAL.pdf` 仅作预览，不上传。内容仍为 AI 底稿，提交前必须由用户本人重写
 
 ## 分发合规
@@ -65,3 +65,14 @@ bash scripts/clean_clone_check.sh
 - mooncakes：`NaIWaniubi/moonforge@0.3.0` 已发布
 - GitHub tag：`v0.3.0` 已创建
 - 飞书提交记录截图：待提交后填写
+
+## 2026-12-08 初审驳回整改
+
+- 能力增量改为能力 ID 集合差分：基线已有 `VirtualAllocEx`、候选新增 `CreateRemoteThread` 时，`process-injection` 不再被重复报告为新增能力。
+- 直接调用目标纳入语义身份：本地调用按 `rel:<target-rva - call-rva>` 归一化；目标 A→B 会改变语义哈希并报告 `changed`；调用站与目标同幅移动时保持相同身份，不同幅移动则保守报告变化。
+- `FunctionFact` 与 JSON 输出新增 `direct_calls`；`FunctionDelta` 新增 `added_direct_calls` / `removed_direct_calls`。
+- 语义匹配只从未匹配基线函数中选择，重复哈希保持一对一匹配。
+- 新增回归覆盖能力集合差分、重复能力去重、直接调用目标变化、同幅移动身份保持、不同幅布局移动保守变化与重复哈希匹配。
+- 完整边界与对照表示例见 `docs/ALIGNMENT.md`。
+- 本轮 `moon check --deny-warn` 通过，`moon test -j 1` 63/63 通过。
+- 本轮 native impact 构建与 CLI 契约 8/8 通过；WASM 重建后工作台与影响图断言 34/34 通过，风险分保持 80，直接调用证据字段存在。

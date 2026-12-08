@@ -4,7 +4,7 @@
 
 - [x] `moon fmt --check` 通过
 - [x] `moon check --deny-warn` 通过
-- [x] `moon test -j 1`：57/57
+- [x] `moon test -j 1`：63/63
 - [x] native CLI：main / bundle / wasmcheck / diff / gate / impact 全部构建
 - [x] wasm workbench + impact 协议：34/34
 - [x] 图布局断言：7/7
@@ -22,8 +22,10 @@
 
 - [x] `.pdata` 函数边界恢复与入口点回退
 - [x] 归一化指令流语义哈希
+- [x] 直接调用目标按目标函数身份归一化，A→B 报告 changed
 - [x] 函数级 added / removed / changed diff
-- [x] API-to-capability 透明规则集
+- [x] 能力 ID 集合差分，新增 API 不冒充新增能力
+- [x] `docs/ALIGNMENT.md` 写明对齐与能力差分边界
 - [x] artifact → function → API → capability → policy 影响图
 - [x] pass / review / block 三态判决与风险分
 - [x] 浏览器指挥台：判决环、指标卡、证据图、路径下钻、节点下钻

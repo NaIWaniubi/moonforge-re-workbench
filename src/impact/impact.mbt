@@ -9,6 +9,8 @@ pub(all) struct FunctionDelta {
   new_function : FunctionFact?
   added_imports : Array[String]
   removed_imports : Array[String]
+  added_direct_calls : Array[String]
+  removed_direct_calls : Array[String]
 } derive(Debug)
 
 ///|
@@ -179,8 +181,71 @@ pub fn set_delta(
 }
 
 ///|
+pub fn capability_set_delta(
+  old : Array[CapabilityFact],
+  new : Array[CapabilityFact],
+) -> (Array[CapabilityFact], Array[CapabilityFact]) {
+  let added : Array[CapabilityFact] = []
+  let removed : Array[CapabilityFact] = []
+  for capability in new {
+    let mut found = false
+    for prior in old {
+      if prior.id == capability.id {
+        found = true
+        break
+      }
+    }
+    let mut already_added = false
+    for prior in added {
+      if prior.id == capability.id {
+        already_added = true
+        break
+      }
+    }
+    if !found && !already_added {
+      added.push(capability)
+    }
+  }
+  for capability in old {
+    let mut found = false
+    for prior in new {
+      if prior.id == capability.id {
+        found = true
+        break
+      }
+    }
+    let mut already_removed = false
+    for prior in removed {
+      if prior.id == capability.id {
+        already_removed = true
+        break
+      }
+    }
+    if !found && !already_removed {
+      removed.push(capability)
+    }
+  }
+  added.sort_by(fn(a, b) { a.id.compare(b.id) })
+  removed.sort_by(fn(a, b) { a.id.compare(b.id) })
+  (added, removed)
+}
+
+///|
 fn function_key(function : FunctionFact) -> String {
   "rva:" + function.start_rva.to_string()
+}
+
+///|
+fn direct_call_keys(function : FunctionFact?) -> Array[String] {
+  let out : Array[String] = []
+  match function {
+    Some(value) =>
+      for call in value.direct_calls {
+        out.push(call.call_rva.to_string() + "->" + call.target_label)
+      }
+    None => ()
+  }
+  out
 }
 
 ///|
@@ -200,6 +265,10 @@ fn make_delta(
     None => ()
   }
   let (added, removed) = set_delta(old_imports, new_imports)
+  let (added_direct_calls, removed_direct_calls) = set_delta(
+    direct_call_keys(old_function),
+    direct_call_keys(new_function),
+  )
   let key = match new_function {
     Some(value) => function_key(value)
     None =>
@@ -215,6 +284,8 @@ fn make_delta(
     new_function,
     added_imports: added,
     removed_imports: removed,
+    added_direct_calls,
+    removed_direct_calls,
   }
 }
 
@@ -235,6 +306,9 @@ pub fn function_deltas(
     let mut same_rva = -1
     let mut same_semantic = -1
     for i = 0; i < old.functions.length(); i = i + 1 {
+      if matched[i] {
+        continue
+      }
       let old_fn = old.functions[i]
       if old_fn.start_rva == new_fn.start_rva && same_rva < 0 {
         same_rva = i
@@ -478,8 +552,10 @@ pub fn analyze(
     xref_apis(old_data),
     xref_apis(new_data),
   )
-  let added_capabilities = capabilities_of(added_apis)
-  let removed_capabilities = capabilities_of(removed_apis)
+  let (added_capabilities, removed_capabilities) = capability_set_delta(
+    capabilities_of(xref_apis(old_data)),
+    capabilities_of(xref_apis(new_data)),
+  )
   let gate = policy_report(
     old_data, new_data, added_functions, removed_functions, changed_functions, policy,
   )
@@ -730,11 +806,19 @@ fn optional_function_json(value : FunctionFact?) -> Json {
 fn delta_json(delta : FunctionDelta) -> Json {
   let added : Array[Json] = []
   let removed : Array[Json] = []
+  let added_direct : Array[Json] = []
+  let removed_direct : Array[Json] = []
   for api in delta.added_imports {
     added.push(Json::string(api))
   }
   for api in delta.removed_imports {
     removed.push(Json::string(api))
+  }
+  for call in delta.added_direct_calls {
+    added_direct.push(Json::string(call))
+  }
+  for call in delta.removed_direct_calls {
+    removed_direct.push(Json::string(call))
   }
   Json::object({
     "change": Json::string(delta.change),
@@ -743,6 +827,8 @@ fn delta_json(delta : FunctionDelta) -> Json {
     "new": optional_function_json(delta.new_function),
     "added_imports": Json::array(added),
     "removed_imports": Json::array(removed),
+    "added_direct_calls": Json::array(added_direct),
+    "removed_direct_calls": Json::array(removed_direct),
   })
 }
 

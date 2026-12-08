@@ -3,6 +3,13 @@
 // when present; the entry point is an explicitly labelled fallback otherwise.
 
 ///|
+pub(all) struct DirectCallFact {
+  call_rva : Int64
+  target_rva : Int64
+  target_label : String
+} derive(Eq, Debug)
+
+///|
 pub(all) struct FunctionFact {
   start_rva : Int64
   end_rva : Int64
@@ -13,6 +20,7 @@ pub(all) struct FunctionFact {
   semantic_hash : String
   instruction_count : Int32
   imports : Array[String]
+  direct_calls : Array[DirectCallFact]
   boundary_source : String
 } derive(Eq, Debug)
 
@@ -199,14 +207,15 @@ fn index_of(text : String, needle : String) -> Int32 {
 }
 
 ///|
-fn semantic_facts(
+pub fn semantic_facts(
   code : Bytes,
   start_rva : Int64,
   slots : Array[(Int64, String)],
-) -> (String, Int32, Array[String], Int32) {
+) -> (String, Int32, Array[String], Array[DirectCallFact], Int32) {
   let insns = @disasm.disassemble(code, start_rva, code.length() + 1)
   let tokens : Array[String] = []
   let imports : Array[String] = []
+  let direct_calls : Array[DirectCallFact] = []
   let mut refused = 0
   for ins in insns {
     if ins.mnemonic == ".byte" {
@@ -232,7 +241,15 @@ fn semantic_facts(
                 imports.push(api)
               }
             }
-            None => tokens.push("call:direct")
+            None => {
+              let label = "rel:" + (target - ins.addr).to_string()
+              tokens.push("call:direct:" + label)
+              direct_calls.push({
+                call_rva: ins.addr,
+                target_rva: target,
+                target_label: label,
+              })
+            }
           }
         None => tokens.push("call:indirect")
       }
@@ -241,7 +258,7 @@ fn semantic_facts(
     }
   }
   imports.sort_by(fn(a, b) { a.compare(b) })
-  (sha_ascii(tokens.join("|")), insns.length(), imports, refused)
+  (sha_ascii(tokens.join("|")), insns.length(), imports, direct_calls, refused)
 }
 
 ///|
@@ -336,7 +353,7 @@ pub fn functions_of(data : Bytes) -> PeFunctionReport {
       Some(value) => value
       None => continue
     }
-    let (semantic_hash, instruction_count, imports, refused) = semantic_facts(
+    let (semantic_hash, instruction_count, imports, direct_calls, refused) = semantic_facts(
       code,
       item.start,
       slots,
@@ -352,6 +369,7 @@ pub fn functions_of(data : Bytes) -> PeFunctionReport {
       semantic_hash,
       instruction_count,
       imports,
+      direct_calls,
       boundary_source: item.source,
     })
   }
@@ -372,10 +390,23 @@ pub fn functions_of(data : Bytes) -> PeFunctionReport {
 }
 
 ///|
+fn direct_call_json(call : DirectCallFact) -> Json {
+  Json::object({
+    "call_rva": Json::number(call.call_rva.to_double()),
+    "target_rva": Json::number(call.target_rva.to_double()),
+    "target_label": Json::string(call.target_label),
+  })
+}
+
+///|
 pub fn FunctionFact::to_json(self : FunctionFact) -> Json {
   let imports : Array[Json] = []
   for name in self.imports {
     imports.push(Json::string(name))
+  }
+  let direct_calls : Array[Json] = []
+  for call in self.direct_calls {
+    direct_calls.push(direct_call_json(call))
   }
   Json::object({
     "start_rva": Json::number(self.start_rva.to_double()),
@@ -387,6 +418,7 @@ pub fn FunctionFact::to_json(self : FunctionFact) -> Json {
     "semantic_hash": Json::string(self.semantic_hash),
     "instruction_count": Json::number(self.instruction_count.to_double()),
     "imports": Json::array(imports),
+    "direct_calls": Json::array(direct_calls),
     "boundary_source": Json::string(self.boundary_source),
   })
 }

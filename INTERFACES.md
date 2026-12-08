@@ -167,3 +167,12 @@ v0.1 的冻结签名作为历史记录保留；v0.2 的公共契约以本附录�
 - corpus 的 v1 冻结函数名未实现；当前入口是 `new_index/ingest/search/snippet/results_to_json`，web v2 直接使用这些真实 API。
 - `js_scan/js_xref/js_search` 未实现；wasm 入口采用 argv/stdout 协议，Node 与浏览器共用同一 runtime。
 - native CLI 的成功与错误 stdout 均为单个 JSON 值；usage/输入错误退出码为 2，policy 违规退出码为 1，通过为 0。
+
+## v0.3 alignment addendum（2026-12-08）
+
+- `FunctionFact` 新增 `direct_calls : Array[DirectCallFact]`，每项包含 `call_rva`、`target_rva`、`target_label`。
+- 导入调用继续按 API 名归一化；本地直接调用按 `rel:<target-rva - call-rva>` 归一化；间接调用保持 `call:indirect`。
+- `FunctionDelta` 新增 `added_direct_calls` / `removed_direct_calls`，JSON 中同步输出，直接调用目标变化不再被 `call:direct` 常量吞掉。
+- `function_deltas` 的语义匹配只从未匹配基线函数中选择，重复语义哈希保持一对一匹配。
+- 能力增量改为能力 ID 集合差分：`added_capabilities = new_caps - old_caps`，`removed_capabilities = old_caps - new_caps`。新增 API 不等于新增能力。
+- 完整规则、示例与非目标见 `docs/ALIGNMENT.md`。
